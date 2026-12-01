@@ -878,13 +878,15 @@ public class SondagemSalvarRespostasUseCaseTeste
         Assert.Equal(1, resultado.QuantidadeEstudantesNaoProcessados);
     }
 
-    [Fact]
-    public async Task DeveSalvarRespostaDeBimestreAberto_QuandoAlunoRematriculado()
+    [Theory]
+    [InlineData((int)SituacaoMatriculaAluno.Rematriculado)]
+    [InlineData((int)SituacaoMatriculaAluno.PendenteRematricula)]
+    public async Task DeveSalvarRespostaDeBimestreAberto_QuandoAlunoRematriculadoOuPendenteRematricula(int situacao)
     {
         var dto = CriarDtoComUmaResposta(opcaoRespostaId: 2);
         ConfigurarCenarioSalvarSemQuestaoLinguaPortuguesa(CriarQuestaoSondagem(1, 3), []);
         ConfigurarMockAlunosTurma([
-            new AlunoElasticDto { CodigoAluno = dto.Alunos[0].Codigo, CodigoSituacaoMatricula = (int)SituacaoMatriculaAluno.Rematriculado }
+            new AlunoElasticDto { CodigoAluno = dto.Alunos[0].Codigo, CodigoSituacaoMatricula = situacao }
         ]);
 
         List<RespostaAluno>? respostasSalvas = null;

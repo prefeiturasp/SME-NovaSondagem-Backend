@@ -346,6 +346,24 @@ namespace SME.Sondagem.Dados.Testes.Repositorio.Elastic
             Assert.Equal((int)SituacaoMatriculaAluno.Rematriculado, aluno.CodigoSituacaoMatricula);
         }
 
+        [Fact]
+        public async Task ObterAlunosPorIdTurma_DeveRetornarPendenteRematricula_QuandoMatriculaVirarPendenteRematricula()
+        {
+            var idTurma = 303;
+            int anoLetivo = DateTime.Now.Year;
+
+            ConfigurarMocksParaRetornar(new List<AlunoElasticDto>
+            {
+                new AlunoElasticDto { CodigoAluno = 1, CodigoMatricula = 100, CodigoTurma = idTurma, CodigoSituacaoMatricula = SituacaoAtivo, DataSituacao = DataSituacaoValida.AddDays(-10) },
+                new AlunoElasticDto { CodigoAluno = 1, CodigoMatricula = 100, CodigoTurma = idTurma, CodigoSituacaoMatricula = (int)SituacaoMatriculaAluno.PendenteRematricula, DataSituacao = DataSituacaoValida }
+            });
+
+            var resultado = await _repositorio.ObterAlunosPorIdTurma(idTurma, anoLetivo, CancellationToken.None);
+
+            var aluno = Assert.Single(resultado);
+            Assert.Equal((int)SituacaoMatriculaAluno.PendenteRematricula, aluno.CodigoSituacaoMatricula);
+        }
+
         [Theory]
         [InlineData((int)SituacaoMatriculaAluno.Transferido)]
         [InlineData((int)SituacaoMatriculaAluno.Desistente)]
