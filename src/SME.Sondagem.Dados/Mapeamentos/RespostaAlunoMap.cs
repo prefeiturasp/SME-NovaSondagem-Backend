@@ -92,6 +92,21 @@ public class RespostaAlunoMap : IEntityTypeConfiguration<RespostaAluno>
                         .IsUnique()
                         .HasFilter("excluido = false");
 
+        builder.HasIndex(x => new { x.AnoLetivo, x.ModalidadeId, x.DreId, x.UeId, x.BimestreId })
+                        .HasDatabaseName("ix_resposta_aluno_consolidado")
+                        .HasFilter("excluido = false")
+                        .IsCreatedConcurrently();
+
+        builder.HasIndex(x => new { x.TurmaId, x.AnoLetivo })
+                        .HasDatabaseName("ix_resposta_aluno_turma_ano")
+                        .HasFilter("excluido = false")
+                        .IsCreatedConcurrently();
+
+        builder.HasIndex(x => new { x.QuestaoId, x.AnoLetivo, x.ModalidadeId, x.AnoTurma })
+                        .HasDatabaseName("ix_resposta_aluno_questao_filtros")
+                        .HasFilter("excluido = false")
+                        .IsCreatedConcurrently();
+
         builder.HasOne(x => x.Sondagem)
             .WithMany(x => x.Respostas)
             .HasForeignKey(x => x.SondagemId)
