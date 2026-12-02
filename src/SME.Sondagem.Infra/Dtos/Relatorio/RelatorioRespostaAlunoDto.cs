@@ -33,6 +33,8 @@ public class RelatorioRespostaAlunoDto
     public int? RacaCorId { get; set; }
     public int? GeneroSexoId { get; set; }
     public RelatorioProgramaAtendimentoDto? ProgramaAtendimento { get; set; }
+
+    public int Quantidade { get; set; } = 1;
 }
 
 public class RelatorioOpcaoRespostaDto

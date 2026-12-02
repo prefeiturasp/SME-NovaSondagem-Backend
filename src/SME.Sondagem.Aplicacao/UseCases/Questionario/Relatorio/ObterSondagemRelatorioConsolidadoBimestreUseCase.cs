@@ -39,7 +39,7 @@ public class ObterSondagemRelatorioConsolidadoBimestreUseCase : ObterSondagemRel
     {
         var totaisPorBimestre = respostas
             .GroupBy(r => r.BimestreId ?? 0)
-            .ToDictionary(g => g.Key, g => g.Count());
+            .ToDictionary(g => g.Key, g => SomarQuantidade(g));
 
         var questaoDto = ConstruirQuestaoDto(
             questaoId,
@@ -63,7 +63,7 @@ public class ObterSondagemRelatorioConsolidadoBimestreUseCase : ObterSondagemRel
     {
         var grupos = respostas
             .GroupBy(r => r.BimestreId ?? 0)
-            .ToDictionary(g => g.Key, g => g.Count());
+            .ToDictionary(g => g.Key, g => SomarQuantidade(g));
 
         var lista = bimestresReferencia
             .OrderBy(b => b.Id)

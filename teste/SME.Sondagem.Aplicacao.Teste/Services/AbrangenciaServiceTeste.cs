@@ -131,6 +131,34 @@ public class AbrangenciaServiceTeste
         Assert.False(resultado);
     }
 
+    [Theory]
+    [InlineData("59e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("59E1E074-37D6-E911-ABD6-F81654FE895D")]
+    public async Task DeveIgnorarAbrangenciaAsync_PerfilSemAbrangenciaRelatorio_RetornaTrueSemConsultarPerfil(string perfil)
+    {
+        // Arrange
+        ConfigurarHttpContextComClaims(new Claim("perfil", perfil));
+
+        // Act
+        var resultado = await _service.DeveIgnorarAbrangenciaAsync();
+
+        // Assert
+        Assert.True(resultado);
+        _mockPerfilService.Verify(p => p.ObterPerfilPorIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _mockHttpClientFactory.Verify(f => f.CreateClient(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeveIgnorarAbrangenciaAsync_PerfilSemAbrangenciaRelatorioViaParametro_RetornaTrue()
+    {
+        // Act
+        var resultado = await _service.DeveIgnorarAbrangenciaAsync("59e1e074-37d6-e911-abd6-f81654fe895d");
+
+        // Assert
+        Assert.True(resultado);
+        _mockPerfilService.Verify(p => p.ObterPerfilPorIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     public async Task DeveIgnorarAbrangenciaAsync_AcessoIrrestrito_RetornaTrue()
     {

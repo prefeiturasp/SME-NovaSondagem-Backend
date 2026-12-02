@@ -18,6 +18,11 @@ namespace SME.Sondagem.Aplicacao.Services.SGP
         private readonly IRepositorioCache _repositorioCache;
         private readonly IPerfilService _perfilService;
 
+        private static readonly HashSet<Guid> PerfisSemAbrangenciaRelatorio =
+        [
+            Guid.Parse("59e1e074-37d6-e911-abd6-f81654fe895d")
+        ];
+
         public AbrangenciaService(
             IHttpClientFactory httpClientFactory,
             IHttpContextAccessor httpContextAccessor,
@@ -38,6 +43,9 @@ namespace SME.Sondagem.Aplicacao.Services.SGP
 
             if (!Guid.TryParse(perfilIdString, out var perfilId))
                 return false;
+
+            if (PerfisSemAbrangenciaRelatorio.Contains(perfilId))
+                return true;
 
             var perfilInfo = await _perfilService.ObterPerfilPorIdAsync(perfilId, cancellationToken);
 
