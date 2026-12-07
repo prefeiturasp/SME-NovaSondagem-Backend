@@ -343,12 +343,16 @@ public abstract class QuestionarioSondagemUseCaseBase : IQuestionarioSondagemUse
         List<ColunaQuestionarioDto> colunasAluno,
         DateTime periodoInicioSondagem)
     {
+        var nomeExibicao = !string.IsNullOrWhiteSpace(aluno.NomeSocialAluno)
+            ? aluno.NomeSocialAluno
+            : aluno.NomeAluno ?? string.Empty;
+
         var estudante = new EstudanteQuestionarioDto
         {
             NumeroAlunoChamada = aluno.NumeroAlunoChamada,
             Codigo = aluno.CodigoAluno,
-            Nome = aluno.NomeAluno ?? string.Empty,
-            NomeRelatorio = (aluno.NomeAluno + " (" + aluno.CodigoAluno + ")") ?? string.Empty,
+            Nome = nomeExibicao,
+            NomeRelatorio = nomeExibicao + " (" + aluno.CodigoAluno + ")",
             LinguaPortuguesaSegundaLingua = dadosAlunos.AlunosComLinguaPortuguesaSegundaLingua.TryGetValue(aluno.CodigoAluno, out var lingua) && lingua,
             Pap = dadosAlunos.AlunosComPap.TryGetValue(aluno.CodigoAluno, out var pap) && pap,
             Aee = dadosAlunos.AlunosComAee.TryGetValue(aluno.CodigoAluno, out var aee) && aee,

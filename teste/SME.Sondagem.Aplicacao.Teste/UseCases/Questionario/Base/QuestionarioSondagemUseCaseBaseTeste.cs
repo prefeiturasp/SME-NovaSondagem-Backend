@@ -829,6 +829,47 @@ public class QuestionarioSondagemUseCaseBaseTeste
 
     #endregion
 
+    #region ConstruirEstudante
+
+    [Fact]
+    public void ConstruirEstudante_DeveUsarNomeSocial_QuandoNomeSocialPreenchido()
+    {
+        var aluno = CriarAlunoElastic(codigo: 6956476, nome: "Nome Civil");
+        aluno.NomeSocialAluno = "Nome Social";
+        var useCase = CriarUseCase();
+
+        var resultado = useCase.ConstruirEstudantePublico(aluno, CriarDadosAlunosVazio());
+
+        Assert.Equal("Nome Social", resultado.Nome);
+        Assert.Equal("Nome Social (6956476)", resultado.NomeRelatorio);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ConstruirEstudante_DeveUsarNomeCivil_QuandoNomeSocialNaoPreenchido(string? nomeSocial)
+    {
+        var aluno = CriarAlunoElastic(codigo: 6956476, nome: "Nome Civil");
+        aluno.NomeSocialAluno = nomeSocial;
+        var useCase = CriarUseCase();
+
+        var resultado = useCase.ConstruirEstudantePublico(aluno, CriarDadosAlunosVazio());
+
+        Assert.Equal("Nome Civil", resultado.Nome);
+        Assert.Equal("Nome Civil (6956476)", resultado.NomeRelatorio);
+    }
+
+    private static DadosAlunosDto CriarDadosAlunosVazio() => new()
+    {
+        AlunosComPap = new Dictionary<int, bool>(),
+        AlunosComAee = new Dictionary<int, bool>(),
+        AlunosComLinguaPortuguesaSegundaLingua = new Dictionary<int, bool>(),
+        DadosRacaGenero = null
+    };
+
+    #endregion
+
     #region ProcessarRespostas
 
     [Fact]
@@ -1733,4 +1774,7 @@ internal partial class QuestionarioSondagemUseCaseBaseConcreto
         IEnumerable<Dominio.Entidades.Questionario.Questao> questoesAtivas,
         int? bimestreId)
         => ObterColunas(periodosBimestre, questoesAtivas, bimestreId);
+
+    public EstudanteQuestionarioDto ConstruirEstudantePublico(AlunoElasticDto aluno, DadosAlunosDto dadosAlunos)
+        => ConstruirEstudante(aluno, dadosAlunos, [], DateTime.Now.AddDays(-30));
 }
