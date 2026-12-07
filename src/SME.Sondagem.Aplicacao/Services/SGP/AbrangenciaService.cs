@@ -18,7 +18,17 @@ namespace SME.Sondagem.Aplicacao.Services.SGP
 
         private static readonly HashSet<Guid> PerfisSemAbrangenciaRelatorio =
         [
-            Guid.Parse("59e1e074-37d6-e911-abd6-f81654fe895d")
+            Guid.Parse("59e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("51e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("5ae1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("58e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("52e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("55e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("5be1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("57e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("56e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("53e1e074-37d6-e911-abd6-f81654fe895d"),
+            Guid.Parse("54e1e074-37d6-e911-abd6-f81654fe895d")
         ];
 
         public AbrangenciaService(
