@@ -131,6 +131,44 @@ public class AbrangenciaServiceTeste
         Assert.False(resultado);
     }
 
+    [Theory]
+    [InlineData("59e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("59E1E074-37D6-E911-ABD6-F81654FE895D")]
+    [InlineData("51e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("5ae1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("58e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("52e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("55e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("5be1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("57e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("56e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("53e1e074-37d6-e911-abd6-f81654fe895d")]
+    [InlineData("54e1e074-37d6-e911-abd6-f81654fe895d")]
+    public async Task DeveIgnorarAbrangenciaAsync_PerfilSemAbrangenciaRelatorio_RetornaTrueSemConsultarPerfil(string perfil)
+    {
+        // Arrange
+        ConfigurarHttpContextComClaims(new Claim("perfil", perfil));
+
+        // Act
+        var resultado = await _service.DeveIgnorarAbrangenciaAsync();
+
+        // Assert
+        Assert.True(resultado);
+        _mockPerfilService.Verify(p => p.ObterPerfilPorIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _mockHttpClientFactory.Verify(f => f.CreateClient(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task DeveIgnorarAbrangenciaAsync_PerfilSemAbrangenciaRelatorioViaParametro_RetornaTrue()
+    {
+        // Act
+        var resultado = await _service.DeveIgnorarAbrangenciaAsync("59e1e074-37d6-e911-abd6-f81654fe895d");
+
+        // Assert
+        Assert.True(resultado);
+        _mockPerfilService.Verify(p => p.ObterPerfilPorIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact]
     public async Task DeveIgnorarAbrangenciaAsync_AcessoIrrestrito_RetornaTrue()
     {
