@@ -487,6 +487,42 @@ public class ObterQuestionarioSondagemUseCaseTeste
     }
 
     [Fact]
+    public async Task ObterQuestionarioSondagem_DeveRetornarEstudanteConcluido_QuandoSituacaoMatriculaForConcluido()
+    {
+        var filtro = new FiltroQuestionario { TurmaId = 3026440, ProficienciaId = 1, Ano = 1 };
+        var turma = new TurmaElasticDto { CodigoTurma = 3026440, Modalidade = 5, AnoTurma = "1", AnoLetivo = 2026 };
+        var sondagem = CriarSondagemMock();
+        var questoes = CriarQuestoesMock();
+        var alunos = new List<AlunoElasticDto>
+        {
+            new()
+            {
+                CodigoAluno = 7416750,
+                NumeroAlunoChamada = "1",
+                NomeAluno = "Aluno Concluído",
+                DataSituacao = DateTime.Now,
+                CodigoSituacaoMatricula = (int)SituacaoMatriculaAluno.Concluido
+            },
+            new()
+            {
+                CodigoAluno = 7831574,
+                NumeroAlunoChamada = "2",
+                NomeAluno = "Aluno Remanejado Antes Do Periodo",
+                DataSituacao = DateTime.MinValue.AddDays(1),
+                CodigoSituacaoMatricula = (int)SituacaoMatriculaAluno.RemanejadoSaida
+            }
+        };
+
+        ConfigurarMocksCompleto(filtro, turma, sondagem, questoes, alunos);
+
+        var resultado = await _useCase.ObterQuestionarioSondagem(filtro, CancellationToken.None);
+
+        var estudante = Assert.Single(resultado.Estudantes!);
+        Assert.Equal(7416750, estudante.Codigo);
+        Assert.Null(estudante.EstudanteRemanejado);
+    }
+
+    [Fact]
     public async Task ObterQuestionarioSondagem_DeveExibirRacaEGenero_QuandoAlunoRematriculadoNaoEstiverNaListaDaTurma()
     {
         var filtro = new FiltroQuestionario { TurmaId = 1, ProficienciaId = 1, Ano = 1 };

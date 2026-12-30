@@ -712,13 +712,16 @@ public class QuestionarioSondagemUseCaseBaseTeste
         Assert.True(resultado.PeriodoBimestreAtivo);
     }
 
-    [Fact]
-    public void ConstruirColunaAluno_DeveSetarPeriodoBimestreAtivo_QuandoAlunoRematriculadoEBimestreAberto()
+    [Theory]
+    [InlineData((int)SituacaoMatriculaAluno.Rematriculado)]
+    [InlineData((int)SituacaoMatriculaAluno.PendenteRematricula)]
+    [InlineData((int)SituacaoMatriculaAluno.Concluido)]
+    public void ConstruirColunaAluno_DeveSetarPeriodoBimestreAtivo_QuandoAlunoCursandoTurmaEBimestreAberto(int situacao)
     {
         var periodoAtivo = CriarPeriodoBimestre(dataInicio: DateTime.Now.AddDays(-1), dataFim: DateTime.Now.AddDays(1));
         var sondagem = CriarSondagemComPeriodo(periodoAtivo);
         var colunaBase = CriarColunaQuestionario(idCiclo: 1, periodoAtivo: true);
-        var aluno = CriarAlunoElasticAtivo(dataSituacao: DateTime.Now, situacao: (int)SituacaoMatriculaAluno.Rematriculado);
+        var aluno = CriarAlunoElasticAtivo(dataSituacao: DateTime.Now, situacao: situacao);
         var respostas = new Dictionary<(int, int?, long), RespostaAluno>();
 
         var resultado = QuestionarioSondagemUseCaseBaseConcreto.ConstruirColunaAlunoPublico(colunaBase, aluno, sondagem, 1L, respostas);
