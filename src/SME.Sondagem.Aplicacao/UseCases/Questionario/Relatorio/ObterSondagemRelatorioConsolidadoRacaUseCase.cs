@@ -48,7 +48,7 @@ public class ObterSondagemRelatorioConsolidadoRacaUseCase : ObterSondagemRelator
     {
         var grupos = respostas
             .GroupBy(r => r.RacaCorId ?? 0)
-            .ToDictionary(g => g.Key, g => g.Count());
+            .ToDictionary(g => g.Key, g => SomarQuantidade(g));
 
         var lista = racasReferencia
             .Select(r => new RelatorioConsolidadoRacaDto

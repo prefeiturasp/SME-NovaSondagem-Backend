@@ -219,4 +219,84 @@ public class ObterSondagemRelatorioConsolidadoAnoUseCaseTeste
         // Assert
         _mockAbrangencia.Verify(x => x.ObterAbrangenciaCompletaAsync(It.IsAny<AbrangenciaFiltroQuery>(), It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    [Fact]
+    public async Task ObterSondagemRelatorio_RespostasAgrupadasComQuantidade_GeraMesmoResultadoQueRespostasIndividuais()
+    {
+        // Arrange
+        var filtroIndividual = new FiltroConsolidadoDto { AnoLetivo = 2025 };
+        _mockRespostaAluno
+            .Setup(x => x.ObterRespostasParaRelatorioConsolidadoAsync(filtroIndividual, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([
+                CriarResposta(1, "Q1", 1, anoTurma: 1),
+                CriarResposta(1, "Q1", 1, anoTurma: 1),
+                CriarResposta(1, "Q1", 1, anoTurma: 1),
+                CriarResposta(1, "Q1", 2, anoTurma: 1),
+                CriarResposta(1, "Q1", 2, anoTurma: 2)
+            ]);
+
+        var filtroAgrupado = new FiltroConsolidadoDto { AnoLetivo = 2025 };
+        var linha1 = CriarResposta(1, "Q1", 1, anoTurma: 1);
+        linha1.Quantidade = 3;
+        _mockRespostaAluno
+            .Setup(x => x.ObterRespostasParaRelatorioConsolidadoAsync(filtroAgrupado, It.IsAny<CancellationToken>()))
+            .ReturnsAsync([
+                linha1,
+                CriarResposta(1, "Q1", 2, anoTurma: 1),
+                CriarResposta(1, "Q1", 2, anoTurma: 2)
+            ]);
+
+        // Act
+        var individual = await _useCase.ObterSondagemRelatorio(filtroIndividual, CancellationToken.None);
+        var agrupado = await _useCase.ObterSondagemRelatorio(filtroAgrupado, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(
+            System.Text.Json.JsonSerializer.Serialize(individual),
+            System.Text.Json.JsonSerializer.Serialize(agrupado));
+        Assert.Equal(5, agrupado.Questoes.Single().TotalEstudantes);
+    }
+
+    [Fact]
+    public async Task ObterSondagemRelatorio_ComAnoTurma_FiltraLinhasAgrupadasPelasTurmasDoElastic()
+    {
+        // Arrange
+        var mockElastic = new Mock<IRepositorioElasticTurma>();
+        mockElastic
+            .Setup(x => x.ObterTurmasPorAnoLetivoModalidadeEAnoTurmaAsync(2025, 5, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([
+                new SME.Sondagem.Infra.Dtos.Questionario.TurmaElasticDto { CodigoTurma = 111 },
+                new SME.Sondagem.Infra.Dtos.Questionario.TurmaElasticDto { CodigoTurma = 222 }
+            ]);
+
+        var turma111 = CriarResposta(1, "Q1", 1, anoTurma: 2);
+        turma111.TurmaId = "111";
+        turma111.Quantidade = 3;
+        var turma333 = CriarResposta(1, "Q1", 1, anoTurma: 2);
+        turma333.TurmaId = "333";
+        turma333.Quantidade = 2;
+
+        _mockRespostaAluno
+            .Setup(x => x.ObterRespostasParaRelatorioConsolidadoAsync(It.IsAny<FiltroConsolidadoDto>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([turma111, turma333]);
+
+        var repos = new RepositoriosSondagem(
+            new Mock<IRepositorioSondagem>().Object,
+            new Mock<IRepositorioQuestao>().Object,
+            _mockRespostaAluno.Object,
+            new Mock<IRepositorioBimestre>().Object,
+            new Mock<IRepositorioComponenteCurricular>().Object,
+            new Mock<IRepositorioProficiencia>().Object,
+            new Mock<IRepositorioRacaCor>().Object,
+            new Mock<IRepositorioGeneroSexo>().Object);
+        var useCase = new ObterSondagemRelatorioConsolidadoAnoUseCase(repos, mockElastic.Object, _mockAbrangencia.Object);
+
+        var filtro = new FiltroConsolidadoDto { AnoLetivo = 2025, Modalidade = 5, AnoTurma = [2] };
+
+        // Act
+        var resultado = await useCase.ObterSondagemRelatorio(filtro, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(3, resultado.Questoes.Single().TotalEstudantes);
+    }
 }

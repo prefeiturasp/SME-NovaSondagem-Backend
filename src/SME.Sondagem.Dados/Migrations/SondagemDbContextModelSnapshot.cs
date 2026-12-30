@@ -1618,11 +1618,24 @@ namespace SME.Sondagem.Dados.Migrations
 
                     b.HasIndex("OpcaoRespostaId");
 
-                    b.HasIndex("QuestaoId");
-
                     b.HasIndex("RacaCorId");
 
                     b.HasIndex("SemestreId");
+
+                    b.HasIndex("TurmaId", "AnoLetivo")
+                        .HasDatabaseName("ix_resposta_aluno_turma_ano")
+                        .HasFilter("excluido = false")
+                        .HasAnnotation("Npgsql:CreatedConcurrently", true);
+
+                    b.HasIndex("QuestaoId", "AnoLetivo", "ModalidadeId", "AnoTurma")
+                        .HasDatabaseName("ix_resposta_aluno_questao_filtros")
+                        .HasFilter("excluido = false")
+                        .HasAnnotation("Npgsql:CreatedConcurrently", true);
+
+                    b.HasIndex("AnoLetivo", "ModalidadeId", "DreId", "UeId", "BimestreId")
+                        .HasDatabaseName("ix_resposta_aluno_consolidado")
+                        .HasFilter("excluido = false")
+                        .HasAnnotation("Npgsql:CreatedConcurrently", true);
 
                     b.HasIndex("SondagemId", "TurmaId", "AlunoId", "QuestaoId", "BimestreId")
                         .IsUnique()

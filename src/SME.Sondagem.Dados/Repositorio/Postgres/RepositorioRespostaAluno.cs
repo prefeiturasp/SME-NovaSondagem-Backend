@@ -83,42 +83,81 @@ public class RepositorioRespostaAluno : RepositorioBase<RespostaAluno>, IReposit
     public async Task<IEnumerable<RelatorioRespostaAlunoDto>> ObterRespostasParaRelatorioConsolidadoAsync(FiltroConsolidadoDto filtro, CancellationToken cancellationToken = default)
     {
         var query = _context.RespostasAluno
-            .Include(ra => ra.Questao)
-            .ThenInclude(q => q.Questionario)
-            .ThenInclude(q2 => q2.ComponenteCurricular)
-            .Include(ra => ra.Questao)
-            .Include(ra => ra.OpcaoResposta)
             .Where(ra => !ra.Excluido && (ra.OpcaoResposta == null || !ra.OpcaoResposta.Excluido) && ra.Questao.Tipo != TipoQuestao.LinguaPortuguesaSegundaLingua)
+            .Where(ra => _context.Sondagens.Any(s => s.Id == ra.SondagemId))
             .AsNoTracking();
 
         query = AplicarFiltrosRelatorioConsolidado(query, filtro);
 
+        var agruparPorTurma = filtro.AnoTurma != null && filtro.AnoTurma.Count > 0;
 
-        return await query.Select(ra => new RelatorioRespostaAlunoDto
+        var agrupados = await query
+            .GroupBy(ra => new
+            {
+                ra.QuestaoId,
+                QuestaoNome = ra.Questao.Nome,
+                ra.AnoTurma,
+                ra.AnoLetivo,
+                ra.OpcaoRespostaId,
+                OpcaoRespostaDescricao = ra.OpcaoResposta != null ? ra.OpcaoResposta.DescricaoOpcaoResposta : null,
+                OpcaoRespostaLegenda = ra.OpcaoResposta != null ? ra.OpcaoResposta.Legenda : null,
+                ra.BimestreId,
+                ra.RacaCorId,
+                ra.GeneroSexoId,
+                TurmaId = agruparPorTurma ? ra.TurmaId : null
+            })
+            .Select(g => new
+            {
+                g.Key.QuestaoId,
+                g.Key.QuestaoNome,
+                g.Key.AnoTurma,
+                g.Key.AnoLetivo,
+                g.Key.OpcaoRespostaId,
+                g.Key.OpcaoRespostaDescricao,
+                g.Key.OpcaoRespostaLegenda,
+                g.Key.BimestreId,
+                g.Key.RacaCorId,
+                g.Key.GeneroSexoId,
+                g.Key.TurmaId,
+                Quantidade = g.Count()
+            })
+            .ToListAsync(cancellationToken);
+
+        if (agrupados.Count == 0)
+            return [];
+
+        var opcoesPorQuestao = await ObterOpcoesPorQuestaoAsync(agrupados.Select(a => a.QuestaoId).Distinct().ToList(), cancellationToken);
+
+        return agrupados.Select(a => new RelatorioRespostaAlunoDto
         {
-            Id = ra.Id,
-            SondagemId = ra.SondagemId,
-            SondagemDescricao = ra.Sondagem.Descricao,
-            AlunoId = ra.AlunoId,
-            QuestaoId = ra.QuestaoId,
-            QuestaoNome = $"{ra.Questao.Nome} ({ra.AnoTurma}º ano)",
-            OpcaoRespostaId = ra.OpcaoRespostaId,
-            OpcaoRespostaDescricao = ra.OpcaoResposta.DescricaoOpcaoResposta,
-            OpcaoRespostaLegenda = ra.OpcaoResposta.Legenda,
-            DataResposta = ra.DataResposta,
-            BimestreId = ra.BimestreId,
-            BimestreDescricao = ra.Bimestre != null ? ra.Bimestre.Descricao : null,
-            AnoTurma = ra.AnoTurma,
-            TurmaId = ra.TurmaId,
-            UeId = ra.UeId,
-            DreId = ra.DreId,
-            AnoLetivo = ra.AnoLetivo,
-            ModalidadeId = ra.ModalidadeId,
-            RacaCorId = ra.RacaCorId,
-            GeneroSexoId = ra.GeneroSexoId,
-            OpcoesDisponiveis = ra.Questao.QuestaoOpcoes
-                .OrderBy(qo => qo.Ordem)
-                .Select(qo => new RelatorioOpcaoRespostaDto
+            QuestaoId = a.QuestaoId,
+            QuestaoNome = $"{a.QuestaoNome} ({a.AnoTurma}º ano)",
+            AnoTurma = a.AnoTurma,
+            AnoLetivo = a.AnoLetivo,
+            OpcaoRespostaId = a.OpcaoRespostaId,
+            OpcaoRespostaDescricao = a.OpcaoRespostaDescricao,
+            OpcaoRespostaLegenda = a.OpcaoRespostaLegenda,
+            BimestreId = a.BimestreId,
+            RacaCorId = a.RacaCorId,
+            GeneroSexoId = a.GeneroSexoId,
+            TurmaId = a.TurmaId,
+            Quantidade = a.Quantidade,
+            OpcoesDisponiveis = opcoesPorQuestao.TryGetValue(a.QuestaoId, out var opcoes) ? opcoes : []
+        }).ToList();
+    }
+
+    private async Task<Dictionary<int, List<RelatorioOpcaoRespostaDto>>> ObterOpcoesPorQuestaoAsync(List<int> questoesIds, CancellationToken cancellationToken)
+    {
+        var opcoes = await _context.QuestoesOpcoesResposta
+            .AsNoTracking()
+            .Where(qo => questoesIds.Contains(qo.QuestaoId))
+            .OrderBy(qo => qo.QuestaoId)
+            .ThenBy(qo => qo.Ordem)
+            .ThenBy(qo => qo.Id)
+            .Select(qo => new
+            {
+                qo.QuestaoId,
+                Opcao = new RelatorioOpcaoRespostaDto
                 {
                     Id = qo.OpcaoRespostaId,
                     Descricao = qo.OpcaoResposta.DescricaoOpcaoResposta,
@@ -126,8 +165,13 @@ public class RepositorioRespostaAluno : RepositorioBase<RespostaAluno>, IReposit
                     Ordem = qo.Ordem,
                     CorFundo = qo.OpcaoResposta.CorFundo,
                     CorTexto = qo.OpcaoResposta.CorTexto
-                })
-        }).ToListAsync(cancellationToken);
+                }
+            })
+            .ToListAsync(cancellationToken);
+
+        return opcoes
+            .GroupBy(o => o.QuestaoId)
+            .ToDictionary(g => g.Key, g => g.Select(o => o.Opcao).ToList());
     }
 
     public async Task<Dictionary<(long CodigoAluno, long QuestaoId, int? BimestreId), RespostaAluno>>

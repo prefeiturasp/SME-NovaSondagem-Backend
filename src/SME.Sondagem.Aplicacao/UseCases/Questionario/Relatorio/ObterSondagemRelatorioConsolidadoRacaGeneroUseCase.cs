@@ -76,7 +76,7 @@ public class ObterSondagemRelatorioConsolidadoRacaGeneroUseCase : ObterSondagemR
 
     private static RelatorioConsolidadoGeneroRacaDto ConstruirGeneroRaca(string generoDescricao, List<RelatorioRespostaAlunoDto> respostasGenero, int totalRespostasQuestao, IEnumerable<RacaDominio> racasReferencia)
     {
-        int totalGenero = respostasGenero.Count;
+        int totalGenero = SomarQuantidade(respostasGenero);
 
         return new RelatorioConsolidadoGeneroRacaDto
         {

@@ -36,8 +36,8 @@ public class ObterSondagemRelatorioConsolidadoAnoUseCase : ObterSondagemRelatori
             .Select(g => new RelatorioConsolidadoAnoTurmaDto
             {
                 AnoTurma = g.Key,
-                Quantidade = g.Count(),
-                Percentual = CalcularPercentual(g.Count(), total)
+                Quantidade = SomarQuantidade(g),
+                Percentual = CalcularPercentual(SomarQuantidade(g), total)
             })
             .OrderBy(a => a.AnoTurma)];
 }

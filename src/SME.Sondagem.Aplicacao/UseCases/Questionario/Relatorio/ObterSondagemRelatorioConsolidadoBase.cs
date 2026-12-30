@@ -96,13 +96,13 @@ public abstract class ObterSondagemRelatorioConsolidadoBase
         Func<RelatorioOpcaoRespostaDto, List<RelatorioRespostaAlunoDto>, int, RelatorioConsolidadoRespostaDto> processarOpcao,
         Action<RelatorioConsolidadoQuestaoDto, List<RelatorioRespostaAlunoDto>, int>? adicionarTotais = null)
     {
-        int total = respostasQuestao.Count;
+        int total = SomarQuantidade(respostasQuestao);
 
         var questaoDto = new RelatorioConsolidadoQuestaoDto
         {
             QuestaoId = questaoId,
             QuestaoNome = questaoNome,
-            TotalEstudantes = respostasQuestao.Count
+            TotalEstudantes = total
         };
 
         var opcoes = respostasQuestao
@@ -131,7 +131,7 @@ public abstract class ObterSondagemRelatorioConsolidadoBase
             .Where(r => r.OpcaoRespostaId == opcao.Id
                 || (r.OpcaoRespostaId == null && EhOpcaoSemPreenchimento(opcao)))
             .ToList();
-        int totalOpcao = respostasDestaOpcao.Count;
+        int totalOpcao = SomarQuantidade(respostasDestaOpcao);
 
         var dto = new RelatorioConsolidadoRespostaDto
         {
@@ -153,6 +153,9 @@ public abstract class ObterSondagemRelatorioConsolidadoBase
 
     private static bool EhOpcaoSemPreenchimento(RelatorioOpcaoRespostaDto opcao) =>
         string.Equals(opcao.Descricao, "Sem preenchimento", StringComparison.OrdinalIgnoreCase);
+
+    protected static int SomarQuantidade(IEnumerable<RelatorioRespostaAlunoDto> respostas)
+        => respostas.Sum(r => r.Quantidade);
 
     private async Task<List<RelatorioRespostaAlunoDto>> FiltrarPorAnoTurmaAsync(
         List<RelatorioRespostaAlunoDto> respostas,

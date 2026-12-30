@@ -48,7 +48,7 @@ public class ObterSondagemRelatorioConsolidadoGeneroUseCase : ObterSondagemRelat
     {
         var grupos = respostas
             .GroupBy(r => r.GeneroSexoId ?? 0)
-            .ToDictionary(g => g.Key, g => g.Count());
+            .ToDictionary(g => g.Key, g => SomarQuantidade(g));
 
         var lista = generosReferencia
             .Select(g => new RelatorioConsolidadoGeneroDto
