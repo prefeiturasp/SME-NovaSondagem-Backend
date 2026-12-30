@@ -1,4 +1,4 @@
-﻿using Elastic.Clients.Elasticsearch;
+using Elastic.Clients.Elasticsearch;
 using Moq;
 using SME.Sondagem.Dados.Repositorio.Elastic;
 using SME.Sondagem.Dominio.Enums;
@@ -362,6 +362,25 @@ namespace SME.Sondagem.Dados.Testes.Repositorio.Elastic
 
             var aluno = Assert.Single(resultado);
             Assert.Equal((int)SituacaoMatriculaAluno.PendenteRematricula, aluno.CodigoSituacaoMatricula);
+        }
+
+        [Fact]
+        public async Task ObterAlunosPorIdTurma_DeveRetornarConcluido_QuandoMatriculaVirarConcluido()
+        {
+            var idTurma = 3026440;
+            int anoLetivo = DateTime.Now.Year;
+
+            ConfigurarMocksParaRetornar(new List<AlunoElasticDto>
+            {
+                new AlunoElasticDto { CodigoAluno = 1, CodigoMatricula = 100, CodigoTurma = idTurma, CodigoSituacaoMatricula = SituacaoAtivo, DataSituacao = DataSituacaoValida.AddDays(-60) },
+                new AlunoElasticDto { CodigoAluno = 1, CodigoMatricula = 100, CodigoTurma = idTurma, CodigoSituacaoMatricula = (int)SituacaoMatriculaAluno.Rematriculado, DataSituacao = DataSituacaoValida.AddDays(-30) },
+                new AlunoElasticDto { CodigoAluno = 1, CodigoMatricula = 100, CodigoTurma = idTurma, CodigoSituacaoMatricula = (int)SituacaoMatriculaAluno.Concluido, DataSituacao = DataSituacaoValida }
+            });
+
+            var resultado = await _repositorio.ObterAlunosPorIdTurma(idTurma, anoLetivo, CancellationToken.None);
+
+            var aluno = Assert.Single(resultado);
+            Assert.Equal((int)SituacaoMatriculaAluno.Concluido, aluno.CodigoSituacaoMatricula);
         }
 
         [Theory]

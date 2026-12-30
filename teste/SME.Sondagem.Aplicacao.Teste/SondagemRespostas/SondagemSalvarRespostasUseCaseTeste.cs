@@ -881,7 +881,8 @@ public class SondagemSalvarRespostasUseCaseTeste
     [Theory]
     [InlineData((int)SituacaoMatriculaAluno.Rematriculado)]
     [InlineData((int)SituacaoMatriculaAluno.PendenteRematricula)]
-    public async Task DeveSalvarRespostaDeBimestreAberto_QuandoAlunoRematriculadoOuPendenteRematricula(int situacao)
+    [InlineData((int)SituacaoMatriculaAluno.Concluido)]
+    public async Task DeveSalvarRespostaDeBimestreAberto_QuandoAlunoRematriculadoPendenteRematriculaOuConcluido(int situacao)
     {
         var dto = CriarDtoComUmaResposta(opcaoRespostaId: 2);
         ConfigurarCenarioSalvarSemQuestaoLinguaPortuguesa(CriarQuestaoSondagem(1, 3), []);
